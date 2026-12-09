@@ -1,0 +1,8 @@
+HOW THE AGENT WORKS:
+The application accepts speaker-labelled customer and agent transcript turns in a Streamlit workspace. A Groq-hosted language model analyses the conversation for intent, sentiment, emotional cues and customer issue, then drafts a suggested response. The application retrieves SOP steps only from its local JSON policy library; the language model is not treated as a source of policy. Deterministic Python checks flag possible verification gaps and unsafe agent statements. If the AI service is unavailable, local rules provide a safe fallback. At call end, the app creates a summary, suggested disposition and transcript export.
+
+HOW IT WAS TESTED:
+Test delivery delays, billing disputes, duplicate payments, customer frustration, cancellation, identity-verification gaps, risky agent promises, empty transcripts and unsupported requests. Check both successful AI responses and safe fallback behaviour when the API key is missing or the service is unavailable. For unsupported issues, the app avoids inventing policy and recommends clarification or supervisor review.
+
+SECURITY NOTE:
+The Groq key is stored in a local .env file excluded by .gitignore. Never commit or share the key. Use synthetic customer data in demos.

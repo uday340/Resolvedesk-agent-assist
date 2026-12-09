@@ -1,0 +1,125 @@
+[
+  {
+    "id": "P-001",
+    "title": "Duplicate Payment Review",
+    "intent": "Duplicate payment",
+    "keywords": [
+      "duplicate payment",
+      "paid twice",
+      "charged twice",
+      "two transactions",
+      "double debit",
+      "billing"
+    ],
+    "steps": [
+      "Acknowledge the duplicate debit concern and apologise for the inconvenience.",
+      "Complete the organisation-approved identity verification before discussing account-specific information.",
+      "Check the payment ledger and transaction references in the authorised billing system.",
+      "If duplicate capture is confirmed, raise a refund or reversal request under the approved workflow.",
+      "Share only the confirmed reference number and the policy-approved expected timeline."
+    ],
+    "suggested_phrase": "I\u2019m sorry for the inconvenience. I can help you review the two transactions. First, let\u2019s complete the required verification, then I\u2019ll check the payment references and explain the approved next steps."
+  },
+  {
+    "id": "P-002",
+    "title": "Refund Eligibility & Status",
+    "intent": "Refund request",
+    "keywords": [
+      "refund",
+      "money back",
+      "reimburse",
+      "reversal",
+      "return payment"
+    ],
+    "steps": [
+      "Confirm the product or transaction involved and the reason for the refund request.",
+      "Verify the customer using the approved process before accessing account details.",
+      "Check the refund eligibility criteria and transaction status in the authorised system.",
+      "If eligible, submit the request and provide the official reference number.",
+      "Do not guarantee a refund or timeline unless the system and policy confirm it."
+    ],
+    "suggested_phrase": "I can check the refund options for you. I\u2019ll first verify the relevant details, then review the eligibility and share the next step and any confirmed reference number."
+  },
+  {
+    "id": "P-003",
+    "title": "Identity Verification",
+    "intent": "Account verification",
+    "keywords": [
+      "identity",
+      "verification",
+      "otp",
+      "account",
+      "personal details",
+      "authenticate"
+    ],
+    "steps": [
+      "Explain that verification protects the customer's account.",
+      "Use only the organisation-approved authentication workflow.",
+      "Never ask the customer to disclose a password, PIN or one-time passcode to the agent.",
+      "Do not reveal account-specific details until verification is confirmed.",
+      "If verification fails, stop account-specific assistance and follow the escalation procedure."
+    ],
+    "suggested_phrase": "For your security, I need to complete the approved verification process before discussing account-specific information. Please do not share your password or one-time passcode with me."
+  },
+  {
+    "id": "P-004",
+    "title": "Order Cancellation",
+    "intent": "Order cancellation",
+    "keywords": [
+      "cancel order",
+      "cancellation",
+      "stop order",
+      "cancel my order"
+    ],
+    "steps": [
+      "Confirm the order reference after completing required verification.",
+      "Check the current fulfilment status and cancellation eligibility.",
+      "If cancellation is available, submit it through the authorised order system.",
+      "If the order has shipped, explain the approved return or refusal process.",
+      "Confirm the outcome and reference number without promising an unverified result."
+    ],
+    "suggested_phrase": "I can check whether the order is still eligible for cancellation. Let me verify the order status and then guide you through the available options."
+  },
+  {
+    "id": "P-005",
+    "title": "Delayed or Missing Delivery",
+    "intent": "Delivery issue",
+    "keywords": [
+      "late delivery",
+      "not delivered",
+      "where is my order",
+      "delivery delayed",
+      "tracking",
+      "shipment"
+    ],
+    "steps": [
+      "Acknowledge the delay and recognise the impact on the customer.",
+      "Verify the order using the approved process.",
+      "Review the latest carrier scan and estimated delivery information.",
+      "If tracking is stalled or missing, raise the approved delivery investigation.",
+      "Share only the latest confirmed status and escalation reference."
+    ],
+    "suggested_phrase": "I understand the delay is frustrating. I\u2019ll check the latest tracking information and, if the shipment needs investigation, I\u2019ll raise it through the correct process."
+  },
+  {
+    "id": "P-006",
+    "title": "Damaged or Defective Product",
+    "intent": "Damaged / defective item",
+    "keywords": [
+      "damaged",
+      "broken",
+      "defective",
+      "faulty",
+      "not working",
+      "replacement"
+    ],
+    "steps": [
+      "Apologise and ask the customer to describe the issue without requesting unnecessary sensitive information.",
+      "Verify the order and item details through the approved process.",
+      "Check the replacement, repair or return eligibility criteria.",
+      "Explain the available approved resolution options.",
+      "Record the issue and provide the service reference number."
+    ],
+    "suggested_phrase": "I\u2019m sorry the item did not arrive in the expected condition. I\u2019ll check the available resolution options and guide you through the approved next steps."
+  }
+]
