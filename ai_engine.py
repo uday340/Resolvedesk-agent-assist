@@ -1,15 +1,16 @@
 
-"""Groq-powered AI analysis and policy selection for ResolveDesk."""
+"""Groq-powered AI analysis for ResolveDesk."""
 
 import json
 import os
 
+import streamlit as st
 from dotenv import load_dotenv
 from groq import Groq
 
 load_dotenv()
 
-MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+DEFAULT_MODEL = "openai/gpt-oss-20b"
 
 ALLOWED_SENTIMENTS = {
     "Positive",
@@ -25,32 +26,59 @@ ALLOWED_DISPOSITIONS = {
 }
 
 
+def get_setting(name, default=""):
+    """Read configuration from environment or Streamlit Cloud secrets."""
+
+    value = os.getenv(name, "").strip()
+
+    if value:
+        return value
+
+    try:
+        value = str(st.secrets.get(name, default)).strip()
+        return value
+    except Exception:
+        return str(default).strip()
+
+
+MODEL = get_setting("GROQ_MODEL", DEFAULT_MODEL)
+
+
 def analyze_conversation(transcript, policies=None):
     """Analyse a customer conversation using Groq AI."""
 
-    api_key = os.getenv("GROQ_API_KEY", "").strip()
+    api_key = get_setting("GROQ_API_KEY")
 
-    if not api_key or not transcript:
-        print("Groq unavailable: missing API key or transcript.")
+    if not api_key:
+        print("Groq unavailable: GROQ_API_KEY is missing.")
+        return None
+
+    if not transcript:
+        print("Groq unavailable: transcript is empty.")
         return None
 
     recent_turns = transcript[-16:]
-
     conversation_lines = []
 
     for turn in recent_turns:
+        if not isinstance(turn, dict):
+            continue
+
         speaker = str(turn.get("speaker", "Unknown"))
         message = str(turn.get("text", "")).strip()
 
         if message:
-            conversation_lines.append(f"{speaker}: {message}")
+            conversation_lines.append(
+                f"{speaker}: {message}"
+            )
 
     conversation = "\n".join(conversation_lines)
 
     if not conversation:
+        print("Groq unavailable: no valid conversation text.")
         return None
 
-    # Prepare the local policy library.
+    # Prepare the approved local policy records.
     policy_records = []
     valid_policy_ids = set()
 
@@ -69,7 +97,11 @@ def analyze_conversation(transcript, policies=None):
             "id": policy_id,
             "title": policy.get("title", ""),
             "intent": policy.get("intent", ""),
-            "keywords": policy.get("keywords", [])
+            "keywords": policy.get("keywords", []),
+            "steps": policy.get("steps", []),
+            "suggested_phrase": policy.get(
+                "suggested_phrase", ""
+            )
         })
 
     policy_context = json.dumps(
@@ -86,7 +118,7 @@ Focus especially on the latest customer message.
 Understand informal language, spelling mistakes,
 synonyms and the full conversation context.
 
-Return ONLY valid JSON in this format:
+Return ONLY a valid JSON object in this format:
 
 {{
     "intent": "short issue category",
@@ -101,21 +133,25 @@ Return ONLY valid JSON in this format:
     "disposition": "GUIDANCE, FOLLOW_UP_REQUIRED, or NEEDS_CLARIFICATION"
 }}
 
-AVAILABLE POLICIES:
+APPROVED LOCAL POLICIES:
 {policy_context}
 
-RULES:
+IMPORTANT RULES:
+
 1. Select policy IDs only from the supplied local policies.
-2. Match by meaning, not just exact keywords.
+2. Match policies by meaning, not just exact keywords.
 3. Return null if no policy is relevant.
 4. Never invent company procedures or policy steps.
-5. Never invent delivery dates, payment status or refund eligibility.
-6. Never promise an unverified outcome.
-7. Never request passwords, PINs or OTPs.
-8. Never claim verification is complete without confirmation.
-9. Ask for clarification if the issue is unclear.
-10. Use concise, professional and empathetic language.
-11. The local policy library is the source of truth.
+5. Use the approved local policy as the source of truth.
+6. Never invent delivery dates, payment status or refund eligibility.
+7. Never promise an unverified outcome.
+8. Never request passwords, PINs or OTPs.
+9. Never claim verification is complete without confirmation.
+10. Ask for clarification if the issue is unclear.
+11. Keep responses concise, professional and empathetic.
+12. Do not treat an agent's statement as verified evidence.
+13. Suggested responses must not claim that an action was
+    completed unless the conversation confirms it.
 """
 
     try:
@@ -138,12 +174,14 @@ RULES:
                 }
             ],
             temperature=0.2,
-            max_completion_tokens=1000,
-            response_format={"type": "json_object"}
+            max_completion_tokens=1500,
+            response_format={
+                "type": "json_object"
+            }
         )
 
         if not response.choices:
-            print("Groq returned no choices.")
+            print("Groq returned no response choices.")
             return None
 
         raw = response.choices[0].message.content
@@ -172,7 +210,7 @@ RULES:
         if not isinstance(cues, list):
             cues = []
 
-        # Validate policy selection.
+        # Validate policy ID against local policy library.
         requested_id = result.get("policy_id")
 
         if requested_id is not None:
@@ -195,6 +233,7 @@ RULES:
         if disposition not in ALLOWED_DISPOSITIONS:
             disposition = "NEEDS_CLARIFICATION"
 
+        # Return a predictable structure to app.py.
         return {
             "intent": str(
                 result.get("intent", "General enquiry")
@@ -232,14 +271,14 @@ RULES:
             "disposition": disposition
         }
 
-    except json.JSONDecodeError:
-        print("Groq returned invalid JSON.")
+    except json.JSONDecodeError as exc:
+        print("Groq returned invalid JSON:", str(exc))
         return None
 
     except Exception as exc:
         print(
             "Groq AI error:",
             type(exc).__name__,
-            str(exc)[:300]
+            str(exc)[:500]
         )
         return None
